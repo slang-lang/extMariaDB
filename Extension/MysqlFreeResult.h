@@ -43,7 +43,7 @@ public:
 		auto param_handle = (*it++).value().toInt();
 
 		auto* myResult = mMariaDBResults[param_handle];
-		if ( !myResult && mMariaDBUnbufferedResults.erase( param_handle ) ) {
+		if ( myResult == nullptr && mMariaDBUnbufferedResults.erase( param_handle ) > 0 ) {
 			// already released together with its connection
 			return Runtime::ControlFlow::Normal;
 		}

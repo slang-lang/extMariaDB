@@ -42,14 +42,14 @@ public:
 		auto param_handle = (*it++).value().toInt();
 
 		auto* myConn = mMariaDBConnections[param_handle];
-		if ( !myConn ) {
+		if ( myConn == nullptr ) {
 			throw Common::Exceptions::Exception("no valid mysql connection handle: " + std::to_string(param_handle));
 		}
 
 		const char* mysql_result = mysql_stat(myConn);
 
 		*result = Runtime::StringType(
-			mysql_result ? std::string(mysql_result) : ""
+			mysql_result != nullptr ? std::string(mysql_result) : ""
 		);
 
 		return Runtime::ControlFlow::Normal;
