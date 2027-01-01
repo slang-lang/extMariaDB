@@ -54,6 +54,12 @@ Extension::Extension()
 	mName = "extMariaDB (using libMariaDB " + std::string( version ) + ")";
 }
 
+Extension::~Extension()
+{
+	// release everything that has been left open
+	closeAll();
+}
+
 void Extension::initialize( Slang::Extensions::ExtensionNamespace* /*scope*/ )
 {
 	// nothing to do here
