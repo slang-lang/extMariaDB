@@ -54,6 +54,7 @@ public:
 
 		int my_result = ++mNumMariaDBResults;
 		mMariaDBResults.insert(std::make_pair(my_result, myResult));
+		mMariaDBUnbufferedResults.insert(std::make_pair(my_result, param_handle));
 
 		*result = Runtime::Int32Type(my_result);
 

@@ -26,6 +26,15 @@ extern int mNumMariaDBConnections;
 extern MysqlResultMap mMariaDBResults;
 extern int mNumMariaDBResults;
 
+// unbuffered results (mysql_use_result) still access their connection, so they must not outlive it
+typedef std::map<int /*result handle*/, int /*connection handle*/> MysqlUnbufferedResultMap;
+
+extern MysqlUnbufferedResultMap mMariaDBUnbufferedResults;
+
+void closeAll();
+void closeConnection( int handle );
+int currentRowIndex( MYSQL_RES* result );
+
 
 }
 

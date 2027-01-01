@@ -43,12 +43,17 @@ public:
 		auto param_handle = (*it++).value().toInt();
 
 		auto* myResult = mMariaDBResults[param_handle];
+		if ( !myResult && mMariaDBUnbufferedResults.erase( param_handle ) ) {
+			// already released together with its connection
+			return Runtime::ControlFlow::Normal;
+		}
 		if ( !myResult ) {
 			throw Common::Exceptions::Exception("no valid mysql result handle: " + std::to_string(param_handle));
 		}
 
 		mysql_free_result(myResult);
 		mMariaDBResults[param_handle] = 0;
+		mMariaDBUnbufferedResults.erase( param_handle );
 
 		return Runtime::ControlFlow::Normal;
 	}
