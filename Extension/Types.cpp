@@ -18,8 +18,6 @@ int mNumMariaDBConnections = 0;
 MysqlResultMap mMariaDBResults;
 int mNumMariaDBResults = 0;
 
-MysqlUnbufferedResultMap mMariaDBUnbufferedResults;
-
 
 void closeAll()
 {
@@ -27,7 +25,7 @@ void closeAll()
 		mysql_free_result( result.second );
 	}
 	mMariaDBResults.clear();
-	mMariaDBUnbufferedResults.clear();
+	unbufferedResults().clear();
 
 	for ( auto& connection : mMariaDBConnections ) {
 		mysql_close( connection.second );
@@ -37,7 +35,7 @@ void closeAll()
 
 void closeConnection( int handle )
 {
-	for ( const auto& unbuffered : mMariaDBUnbufferedResults ) {
+	for ( const auto& unbuffered : unbufferedResults() ) {
 		if ( unbuffered.second == handle ) {
 			auto& result = mMariaDBResults[unbuffered.first];
 
@@ -50,21 +48,26 @@ void closeConnection( int handle )
 	mMariaDBConnections[handle] = nullptr;
 }
 
-int currentRowIndex( MYSQL_RES* result )
+int currentRowIndex( const MYSQL_RES* result )
 {
 	if ( result->data == nullptr ) {
 		// unbuffered results don't know their rows
 		return 0;
 	}
 
-	const auto* current = mysql_row_tell( result );
-
 	int index = 0;
-	for ( const auto* row = result->data->data; row != nullptr && row != current; row = row->next ) {
+	for ( const auto* row = result->data->data; row != nullptr && row != result->data_cursor; row = row->next ) {
 		++index;
 	}
 
 	return index;
+}
+
+MysqlUnbufferedResultMap& unbufferedResults()
+{
+	static MysqlUnbufferedResultMap results;
+
+	return results;
 }
 
 
